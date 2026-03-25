@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fizzing Studio - Coming Soon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(-45deg, #cbdde9, #2872a1, #cbdde9, #2872a1);
+  background-size: 400% 400%;
+  animation: gradientBG 10s ease infinite;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  text-align: center;
+}
+
+/* Gradient animation */
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* CONTENT */
+.content {
+  position: relative;
+  z-index: 2;
+}
+
+
+/* ✨ GLOWING LOGO */
+.logo-text {
+  font-size: 3.5rem;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 10px #2872a1,
+    0 0 20px #2872a1,
+    0 0 40px #2872a1;
+  animation: glowPulse 2s infinite alternate;
+}
+
+@keyframes glowPulse {
+  from {
+    text-shadow:
+      0 0 5px #fff,
+      0 0 10px #2872a1,
+      0 0 20px #2872a1;
+  }
+  to {
+    text-shadow:
+      0 0 10px #fff,
+      0 0 20px #2872a1,
+      0 0 40px #2872a1,
+      0 0 60px #2872a1;
+  }
+}
+#wave {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 150px;
+  z-index: 1;
+}
+
+
+.tagline {
+  margin: 15px 0;
+  font-size: 1.2rem;
+}
+
+.desc {
+  font-size: 0.95rem;
+  opacity: 0.9;
+  margin-bottom: 20px;
+}
+
+/* COUNTDOWN */
+.countdown {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.time-box h2 {
+  font-size: 2rem;
+}
+
+/* INPUT */
+input {
+  padding: 10px;
+  border-radius: 5px;
+  border: none;
+  outline: none;
+}
+
+button {
+  padding: 10px 15px;
+  background: #2872a1;
+  border: none;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d5c85;
+}
+
+/* 🎆 PARTICLE CANVAS */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+
+/* MOBILE */
+@media(max-width:500px){
+  .countdown {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="content">
+  <h1 class="logo-text">Fizzing Studio</h1>
+  <p class="tagline">Where your brand starts to fizz 🚀</p>
+
+  <p class="desc">
+    We craft powerful digital experiences — from branding to web presence — helping your business stand out and grow online.
+  </p>
+
+  <div class="countdown">
+    <div class="time-box">
+      <h2 id="days">00</h2>
+      <p>Days</p>
+    </div>
+    <div class="time-box">
+      <h2 id="hours">00</h2>
+      <p>Hours</p>
+    </div>
+    <div class="time-box">
+      <h2 id="minutes">00</h2>
+      <p>Minutes</p>
+    </div>
+    <div class="time-box">
+      <h2 id="seconds">00</h2>
+      <p>Seconds</p>
+    </div>
+  </div>
+  <canvas id="wave"></canvas>
+
+
+  <input type="email" placeholder="Enter your email">
+  <button>Notify</button>
+</div>
+
+<script>
+// ⏳ COUNTDOWN
+const launchDate = new Date("2026-04-01").getTime();
+
+setInterval(() => {
+  const now = new Date().getTime();
+  const d = launchDate - now;
+
+  document.getElementById("days").innerHTML = Math.floor(d / (1000*60*60*24));
+  document.getElementById("hours").innerHTML = Math.floor((d%(1000*60*60*24))/(1000*60*60));
+  document.getElementById("minutes").innerHTML = Math.floor((d%(1000*60*60))/(1000*60));
+  document.getElementById("seconds").innerHTML = Math.floor((d%(1000*60))/1000);
+}, 1000);
+
+// 🎆 PARTICLE SYSTEM (interactive)
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+let mouse = { x: null, y: null };
+
+window.addEventListener("mousemove", e => {
+  mouse.x = e.x;
+  mouse.y = e.y;
+});
+
+class Particle {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.size = Math.random() * 3 + 1;
+    this.speedX = Math.random() * 2 - 1;
+    this.speedY = Math.random() * 2 - 1;
+  }
+
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+
+    // Mouse interaction
+    const dx = this.x - mouse.x;
+    const dy = this.y - mouse.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+
+    if (dist < 100) {
+      this.x += dx / 10;
+      this.y += dy / 10;
+    }
+  }
+
+  draw() {
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function init() {
+  for (let i = 0; i < 400; i++) {
+    particles.push(new Particle(
+      Math.random() * canvas.width,
+      Math.random() * canvas.height
+    ));
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach(p => {
+    p.update();
+    p.draw();
+  });
+
+  requestAnimationFrame(animate);
+}
+
+init();
+animate();
+const waveCanvas = document.getElementById("wave");
+const wctx = waveCanvas.getContext("2d");
+
+waveCanvas.width = window.innerWidth;
+waveCanvas.height = 150;
+
+let waveOffset = 0;
+
+function drawWave() {
+  wctx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+
+  wctx.beginPath();
+  wctx.moveTo(0, 80);
+
+  for (let x = 0; x < waveCanvas.width; x++) {
+    let y = 80 + Math.sin((x * 0.02) + waveOffset) * 15;
+    wctx.lineTo(x, y);
+  }
+
+  // close shape
+  wctx.lineTo(waveCanvas.width, waveCanvas.height);
+  wctx.lineTo(0, waveCanvas.height);
+  wctx.closePath();
+
+  // gradient fill
+  const gradient = wctx.createLinearGradient(0, 0, 0, waveCanvas.height);
+  gradient.addColorStop(0, "rgba(255,255,255,0.25)");
+  gradient.addColorStop(1, "rgba(255,255,255,0.05)");
+
+  wctx.fillStyle = gradient;
+  wctx.fill();
+
+  waveOffset += 0.05;
+}
+
+function animateWave() {
+  drawWave();
+  requestAnimationFrame(animateWave);
+}
+
+animateWave();
+
+</script>
+
+</body>
+</html>
+
